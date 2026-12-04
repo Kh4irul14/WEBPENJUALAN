@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gowes Store – Toko Sepeda Online</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;800;900&family=Public+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="demoBanner" class="banner" hidden>Mode demo: data contoh ditampilkan. Isi URL dan anon key Supabase di script.js untuk memakai database.</div>
+
+  <header class="top" id="top">
+    <a class="brand" href="#">Gowes Store</a>
+    <button class="cart-btn" id="openCart" aria-label="Buka keranjang">
+      Keranjang <span class="count" id="cartCount">0</span>
+    </button>
+  </header>
+
+  <section class="hero">
+    <div class="hero-text">
+      <h1><span class="line">Sepeda yang pas,</span><span class="line">dikirim ke rumah.</span></h1>
+      <p>Sepeda gunung, lipat, balap, kota, dan anak. Pilih, masukkan ke keranjang, lalu kami kirim.</p>
+      <a class="btn yellow" href="#katalog">Lihat katalog</a>
+    </div>
+    <div class="stage">
+      <svg class="hero-bike" viewBox="0 0 440 240" role="img" aria-label="Ilustrasi sepeda melaju">
+        <g fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+          <g class="wheel"><circle cx="110" cy="170" r="70"/><path stroke-width="2.5" opacity=".55" d="M110 100V240M49.4 135L170.6 205M49.4 205L170.6 135"/><circle cx="110" cy="170" r="9" fill="#ffd60a" stroke="none"/></g>
+          <g class="wheel"><circle cx="330" cy="170" r="70"/><path stroke-width="2.5" opacity=".55" d="M330 100V240M269.4 135L390.6 205M269.4 205L390.6 135"/><circle cx="330" cy="170" r="9" fill="#ffd60a" stroke="none"/></g>
+          <path d="M110 170 L185 90 L210 170 Z"/>
+          <path d="M185 90 L300 90 L210 170"/>
+          <path d="M300 90 L330 170"/>
+          <path d="M300 90 L292 66 L322 62"/>
+          <path d="M172 80 H200"/>
+        </g>
+        <circle cx="210" cy="170" r="12" fill="#1f4bff"/>
+      </svg>
+      <div class="road"></div>
+    </div>
+  </section>
+
+  <main id="katalog" class="wrap">
+    <div class="toolbar">
+      <div class="chips" id="chips" role="tablist" aria-label="Kategori"></div>
+      <input type="search" id="search" placeholder="Cari nama atau merek" aria-label="Cari sepeda">
+      <select id="sort" aria-label="Urutkan">
+        <option value="new">Terbaru</option>
+        <option value="low">Harga terendah</option>
+        <option value="high">Harga tertinggi</option>
+      </select>
+    </div>
+    <p class="status" id="status" aria-live="polite"></p>
+    <div class="grid" id="grid"></div>
+  </main>
+
+  <footer class="foot">Gowes Store · Pesanan diproses 1×24 jam</footer>
+
+  <div class="overlay" id="overlay"></div>
+  <aside class="drawer" id="drawer" aria-label="Keranjang" aria-hidden="true">
+    <div class="drawer-head">
+      <h2>Keranjang</h2>
+      <button class="icon-btn" id="closeCart" aria-label="Tutup keranjang">✕</button>
+    </div>
+    <div class="cart-list" id="cartList"></div>
+    <div class="drawer-foot">
+      <div class="total"><span>Total</span><strong id="cartTotal">Rp0</strong></div>
+      <button class="btn block" id="checkoutBtn">Lanjut ke pemesanan</button>
+    </div>
+  </aside>
+
+  <dialog id="checkout">
+    <form id="orderForm" method="dialog">
+      <h2>Data pemesan</h2>
+      <label>Nama lengkap <input name="name" required autocomplete="name"></label>
+      <label>Nomor WhatsApp <input name="phone" type="tel" required autocomplete="tel" pattern="[0-9+ ]{9,16}"></label>
+      <label>Alamat pengiriman <textarea name="address" rows="3" required autocomplete="street-address"></textarea></label>
+      <p class="sum">Total pesanan: <strong id="sumTotal"></strong></p>
+      <div class="row">
+        <button type="button" class="btn ghost" id="cancelOrder">Batal</button>
+        <button type="submit" class="btn" id="submitOrder">Kirim pesanan</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast" role="status"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
