@@ -1,6 +1,6 @@
 // ---------- Koneksi Supabase (ganti dua baris ini) ----------
-const SUPABASE_URL = 'https://nsrrediixagzswrejmbh.supabase.co/rest/v1'
-const SUPABASE_KEY = 'sb_publishable_XkICCyZgBvRTzrSgrW_tpg_bnHCm7sv'
+const SUPABASE_URL =https://nsrrediixagzswrejmbh.supabase.co/rest/v1/;
+const SUPABASE_KEY =sb_publishable_XkICCyZgBvRTzrSgrW_tpg_bnHCm7sv;
 
 const configured = !SUPABASE_URL.includes('PROJECT-ANDA') && !SUPABASE_KEY.includes('GANTI_INI');
 const db = configured && window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
