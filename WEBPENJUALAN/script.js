@@ -1,9 +1,12 @@
-// ---------- Koneksi Supabase (ganti dua baris ini) ----------
-const SUPABASE_URL =https://nsrrediixagzswrejmbh.supabase.co/rest/v1/;
-const SUPABASE_KEY =sb_publishable_XkICCyZgBvRTzrSgrW_tpg_bnHCm7sv;
+// ---------- Koneksi Supabase ----------
+// URL = alamat dasar saja (tanpa /rest/v1/). KEY = publishable key. Keduanya WAJIB di dalam tanda kutip.
+const SUPABASE_URL = 'https://nsrrediixagzswrejmbh.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_XkICCyZgBvRTzrSgrW_tpg_bnHCm7sv';
 
 const configured = !SUPABASE_URL.includes('PROJECT-ANDA') && !SUPABASE_KEY.includes('GANTI_INI');
-const db = configured && window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
+const db = configured && window.supabase
+  ? window.supabase.createClient(SUPABASE_URL.replace(/\/rest\/v1\/?$/, '').replace(/\/$/, ''), SUPABASE_KEY)
+  : null;
 
 const $ = (id) => document.getElementById(id);
 const rupiah = (n) => new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(n);
@@ -31,11 +34,20 @@ function explainError(err, prefix) {
   const msg = String(err?.message || '');
   const code = String(err?.code || '');
   let hint = msg;
-  if (code === 'PGRST205' || code === '42P01') hint = 'Tabel belum ada. Jalankan supabase.sql.';
-  else if (code === '42501') hint = 'Izin ditolak. Periksa RLS dan GRANT.';
-  else if (/api key|jwt|unauthorized/i.test(msg)) hint = 'API key atau URL salah.';
-  else if (/fetch|network/i.test(msg)) hint = 'Tidak bisa terhubung ke Supabase.';
+  if (code === 'PGRST205' || code === '42P01' || /does not exist|schema cache/i.test(msg)) hint = 'Tabel belum ada. Jalankan supabase.sql di SQL Editor.';
+  else if (code === '42501' || /row-level security|permission denied/i.test(msg)) hint = 'Izin ditolak. Jalankan supabase.sql (bagian RLS dan GRANT).';
+  else if (err?.status === 401 || /api key|jwt|unauthorized/i.test(msg)) hint = 'API key atau URL salah. Periksa bagian atas script.js.';
+  else if (/fetch|network/i.test(msg)) hint = 'Tidak bisa terhubung ke Supabase. Periksa internet dan URL.';
   return `${prefix} ${hint}`;
+}
+
+// Tes koneksi: buka Console (F12), ketik testConnection() lalu Enter
+async function testConnection() {
+  if (!db) { console.error('Database belum tersambung (library gagal dimuat atau URL/key belum diisi).'); return false; }
+  const { count, error } = await db.from('products').select('*', { count: 'exact', head: true });
+  if (error) { console.error('Koneksi gagal:', error.code, error.message, '\n' + explainError(error, 'Penyebab:')); return false; }
+  console.log(`Koneksi berhasil. Jumlah produk: ${count}`);
+  return true;
 }
 
 let toastTimer;
@@ -56,9 +68,13 @@ function fail(msg) {
 
 async function loadProducts() {
   $('status').textContent = 'Memuat produk…';
-  if (!db) return fail('Database belum tersambung. Periksa URL dan key di app.js.');
+  if (!db) {
+    return fail(window.supabase
+      ? 'Database belum tersambung. Periksa URL dan key di bagian atas script.js.'
+      : 'Library Supabase gagal dimuat. Periksa koneksi internet lalu muat ulang halaman.');
+  }
   const { data, error } = await db.from('products').select('*').order('created_at', { ascending: false });
-  if (error) return fail(explainError(error, 'Produk gagal dimuat.'));
+  if (error) { console.error(error); return fail(explainError(error, 'Produk gagal dimuat.')); }
   state.products = data.map((p) => ({ ...p, price: Number(p.price), stock: Number(p.stock) }));
 }
 
@@ -176,7 +192,7 @@ async function submitOrder(e) {
 
 // ---------- Event ----------
 document.addEventListener('click', (e) => {
-  const { cat, add, inc, dec, del } = e.target.dataset;
+  const { cat, add, inc, dec, del } = e.target.dataset || {};
   if (cat) { state.category = cat; renderChips(); renderGrid(); }
   if (add && changeQty(add, 1)) toast('Masuk keranjang.');
   if (inc) changeQty(inc, 1);
@@ -196,6 +212,7 @@ window.addEventListener('scroll', () => $('top').classList.toggle('scrolled', wi
 
 (async function init() {
   renderCart();
+  $('grid').innerHTML = '<div class="card skel"></div>'.repeat(6);
   await loadProducts();
   renderChips();
   renderGrid();
